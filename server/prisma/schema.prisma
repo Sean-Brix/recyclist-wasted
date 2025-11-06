@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id          Int              @id @default(autoincrement())
+  username    String           @unique
+  password    String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  email       String?
+  role        accounts_role    @default(user)
+  preferences UserPreferences?
+
+  @@map("accounts")
+}
+
+model UserPreferences {
+  id             Int      @id @default(autoincrement())
+  accountId      Int      @unique
+  theme          String   @default("light")
+  binFullAlert   Boolean  @default(true)
+  recordsPerPage Int      @default(10)
+  uiSize         String   @default("medium")
+  notifications  Boolean  @default(true)
+  autoRefresh    Boolean  @default(true)
+  compactMode    Boolean  @default(false)
+  language       String   @default("en")
+  timezone       String   @default("UTC")
+  dateFormat     String   @default("MM/DD/YYYY")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  account        Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model waste_items {
+  id               Int      @id @default(autoincrement())
+  createdAt        DateTime @default(now())
+  biodegradable    Int      @default(0)
+  date             DateTime @unique @db.Date
+  nonBiodegradable Int      @default(0)
+  recyclable       Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  @@map("waste_items")
+}
+
+model Bin {
+  id        Int      @id @default(autoincrement())
+  fullAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@map("bin_records")
+}
+
+enum accounts_role {
+  user
+  admin
+}
